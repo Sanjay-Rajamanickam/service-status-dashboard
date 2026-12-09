@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Status Dashboard</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>Service Status Dashboard</h1>
+            <p>IT Operations · Demo Environment</p>
+        </div>
+
+        <span class="release-badge">Release v1</span>
+    </header>
+
+    <section class="status-overview">
+        <h2>Some services are affected</h2>
+
+        <div class="summary-cards">
+            <div class="card operational">
+                <h3>1</h3>
+                <p>Operational</p>
+            </div>
+
+            <div class="card degraded">
+                <h3>1</h3>
+                <p>Degraded</p>
+            </div>
+
+            <div class="card outage">
+                <h3>1</h3>
+                <p>Outage</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <label for="status-filter">Filter Services</label>
+
+        <select id="status-filter">
+            <option value="all">All statuses</option>
+            <option value="Operational">Operational</option>
+            <option value="Degraded">Degraded</option>
+            <option value="Outage">Outage</option>
+        </select>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Service</th>
+                <th>Status</th>
+                <th>Update</th>
+            </tr>
+            </thead>
+            <tbody id="service-table-body">
+            </tbody>
+        </table>
+
+        <p id="empty-message" class="hidden">
+            No services match this status.
+        </p>
+    </section>
+
+    <section class="incident-section">
+        <h2>Report an Incident</h2>
+
+        <form id="incident-form">
+
+            <label for="service-select">Service</label>
+            <select id="service-select">
+                <option value="">Select a service</option>
+                <option value="Employee Portal">Employee Portal</option>
+                <option value="Payments API">Payments API</option>
+                <option value="Notification Service">Notification Service</option>
+            </select>
+
+            <span id="service-error" class="error"></span>
+
+            <label for="summary">Incident Summary</label>
+            <textarea
+                id="summary"
+                rows="4"
+                placeholder="Describe the incident"
+            ></textarea>
+
+            <span id="summary-error" class="error"></span>
+
+            <button type="submit">
+                Submit Demo Report
+            </button>
+
+            <p id="success-message" class="success"></p>
+
+        </form>
+    </section>
+
+</div>
+
+<script src="./app.js"></script>
+
+</body>
+</html>

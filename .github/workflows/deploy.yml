@@ -1,0 +1,26 @@
+name: Deploy Service Status Dashboard
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Validate Project Files
+        run: |
+          test -f site/index.html
+          test -f site/styles.css
+          test -f site/app.js
+          echo "Required files found"
+
+      - name: Deploy Simulation
+        run: |
+          echo "Deploying Service Status Dashboard..."
+          echo "Deployment completed successfully."
