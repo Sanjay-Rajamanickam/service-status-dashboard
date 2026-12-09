@@ -1,26 +1,56 @@
-name: Deploy Service Status Dashboard
-
+name: Deploy Dashboard
+ 
 on:
   push:
-    branches:
-      - main
-
+    branches: [main]
+ 
+env:
+  SITE_DIR: site
+ 
 jobs:
-  deploy:
+  validate:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Validate Project Files
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate site
         run: |
-          test -f site/index.html
-          test -f site/styles.css
-          test -f site/app.js
-          echo "Required files found"
-
-      - name: Deploy Simulation
-        run: |
-          echo "Deploying Service Status Dashboard..."
-          echo "Deployment completed successfully."
+          for f in index.html styles.css app.js; do
+            if [ ! -s "$SITE_DIR/$f" ]; then
+              echo "::error::$SITE_DIR/$f is missing or empty"
+              exit 1
+            fi
+          done
+          if ! grep -q "Service Status Dashboard" "$SITE_DIR/index.html"; then
+            echo "::error::Heading 'Service Status Dashboard' not found"
+            exit 1
+          fi
+          if ! grep -q 'id="incident-form"' "$SITE_DIR/index.html"; then
+            echo "::error::Form with id incident-form is missing"
+            exit 1
+          fi
+          node --check "$SITE_DIR/app.js" || { echo "::error::app.js has JavaScript syntax errors"; exit 1; }
+ 
+  package:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.SITE_DIR }}
+ 
+  deploy:
+    needs: [validate, package]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
