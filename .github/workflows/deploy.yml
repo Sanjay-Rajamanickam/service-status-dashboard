@@ -1,56 +1,82 @@
-name: Deploy Dashboard
+name: Deploy Website
  
 on:
   push:
-    branches: [main]
+    branches:
+      - main
  
 env:
   SITE_DIR: site
  
-jobs:
-  validate:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Validate site
-        run: |
-          for f in index.html styles.css app.js; do
-            if [ ! -s "$SITE_DIR/$f" ]; then
-              echo "::error::$SITE_DIR/$f is missing or empty"
-              exit 1
-            fi
-          done
-          if ! grep -q "Service Status Dashboard" "$SITE_DIR/index.html"; then
-            echo "::error::Heading 'Service Status Dashboard' not found"
-            exit 1
-          fi
-          if ! grep -q 'id="incident-form"' "$SITE_DIR/index.html"; then
-            echo "::error::Form with id incident-form is missing"
-            exit 1
-          fi
-          node --check "$SITE_DIR/app.js" || { echo "::error::app.js has JavaScript syntax errors"; exit 1; }
+permissions:
+  contents: read
+  pages: write
+  id-token: write
  
-  package:
-    needs: validate
+jobs:
+ 
+  validate:
+ 
     runs-on: ubuntu-latest
+ 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/upload-pages-artifact@v3
+ 
+      - name: Checkout Code
+        uses: actions/checkout@v4
+ 
+      - name: Check Files
+        run: |
+ 
+          test -s $SITE_DIR/index.html || {
+          echo "index.html missing";
+          exit 1;
+          }
+ 
+          test -s $SITE_DIR/styles.css || {
+          echo "styles.css missing";
+          exit 1;
+          }
+ 
+          test -s $SITE_DIR/app.js || {
+          echo "app.js missing";
+          exit 1;
+          }
+ 
+      - name: Check Heading
+        run: |
+          grep -q "Service Status Dashboard" $SITE_DIR/index.html || {
+          echo "Heading missing";
+          exit 1;
+          }
+ 
+      - name: Check Form ID
+        run: |
+          grep -q 'id="incident-form"' $SITE_DIR/index.html || {
+          echo "incident-form missing";
+          exit 1;
+          }
+ 
+      - name: JavaScript Syntax Check
+        run: |
+          node --check $SITE_DIR/app.js
+ 
+      - name: Upload Artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ env.SITE_DIR }}
+          path: site
  
   deploy:
-    needs: [validate, package]
+ 
+    needs: validate
+ 
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
+ 
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+ 
     steps:
-      - id: deployment
+ 
+      - name: Deploy
+        id: deployment
         uses: actions/deploy-pages@v4
