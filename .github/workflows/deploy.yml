@@ -1,0 +1,37 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+env:
+  SITE_DIR: site
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate site
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          for f in index.html styles.css app.js; do
+            test -s "$SITE_DIR/$f" || fail "$f missing or empty"
+          done
+          grep -q "Service Status Dashboard" "$SITE_DIR/index.html" || fail "Heading missing"
+          grep -Eq '<form[^>]*id="incident-form"' "$SITE_DIR/index.html" || fail "Form incident-form missing"
+          node --check "$SITE_DIR/app.js" || fail "JavaScript syntax error"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ env.SITE_DIR }}
+  deploy:
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

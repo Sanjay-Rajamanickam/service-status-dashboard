@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service Status Dashboard</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Service Status Dashboard</h1><p>IT Operations · Demo Environment</p></div>
+  <span class="release">Release v1</span>
+</header>
+<p class="banner">● Some services are affected</p>
+<div class="counts">
+  <p class="Operational"><b id="count-Operational"></b> Operational</p>
+  <p class="Degraded"><b id="count-Degraded"></b> Degraded</p>
+  <p class="Outage"><b id="count-Outage"></b> Outage</p>
+</div>
+<section>
+  <h2>Service status</h2>
+  <label for="filter">Filter by status</label>
+  <select id="filter">
+    <option value="All">All statuses</option>
+    <option>Operational</option>
+    <option>Degraded</option>
+    <option>Outage</option>
+  </select>
+  <table>
+    <thead><tr><th>Service</th><th>Status</th><th>Latest update</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p id="empty" hidden>No services match this status.</p>
+</section>
+<section>
+  <h2>Report an incident</h2>
+  <form id="incident-form" novalidate>
+    <label for="service">Service</label>
+    <select id="service"><option value="">Select a service</option></select>
+    <p class="error" id="service-error" role="alert"></p>
+    <label for="summary">Incident summary</label>
+    <textarea id="summary" rows="3" placeholder="Describe what happened (10-120 characters)"></textarea>
+    <p class="error" id="summary-error" role="alert"></p>
+    <button type="submit">Submit demo report</button>
+    <p id="success" role="status"></p>
+  </form>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

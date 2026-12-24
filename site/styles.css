@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; background: #f3f5f8; margin: 0; padding: 16px; }
+main { max-width: 800px; margin: auto; background: #fff; border-radius: 8px; overflow: hidden; }
+header { background: #14305c; color: #fff; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+h1, header p { margin: 0; }
+.release { border: 1px solid #fff; border-radius: 6px; padding: 6px 12px; white-space: nowrap; }
+.banner { margin: 16px; padding: 12px; background: #fff1df; border: 1px solid #e0a458; color: #7a4a00; font-weight: bold; }
+.counts { display: flex; gap: 12px; margin: 16px; }
+.counts p { flex: 1; margin: 0; padding: 12px; }
+.Operational { background: #e3f4e8; color: #17602f; }
+.Degraded { background: #fff1df; color: #7a4a00; }
+.Outage { background: #fde6e6; color: #9b1c1c; }
+section { margin: 16px; padding: 16px; border: 1px solid #d5dae2; border-radius: 6px; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e3e7ed; }
+.badge { padding: 3px 8px; border-radius: 4px; font-weight: bold; }
+label { font-weight: bold; margin-right: 8px; }
+form label, textarea, form select { display: block; }
+textarea, form select { width: 100%; }
+select, textarea, button { font: inherit; padding: 8px; }
+button { background: #14305c; color: #fff; border: 0; border-radius: 4px; }
+.error { color: #9b1c1c; margin: 4px 0 12px; }
+#success { color: #17602f; font-weight: bold; }
+:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .counts { flex-direction: column; }
+  thead { display: none; }
+  tr, td { display: block; }
+  td { border: 0; }
+  tr { border-bottom: 1px solid #e3e7ed; }
+}
